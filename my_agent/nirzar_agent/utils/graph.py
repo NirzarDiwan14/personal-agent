@@ -1,6 +1,5 @@
 from langgraph.graph import StateGraph, START, END
 from utils.state import GraphState
-from langgraph.checkpoint.memory import InMemorySaver
 from utils.nodes import chat_node
 
 graph_builder = StateGraph(GraphState)

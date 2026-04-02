@@ -19,7 +19,11 @@ LANGSMITH_PROJECT=personal-agent
 
 ### To run nirzar agent
 ```
-uv run my_agent/nirzar_agent/agent.py 
+uv run my_agent/nirzar_agent/agent.py
+uv run my_agent/nirzar_agent/agent.py --thread_id YOUR_THREAD_ID
+uv run my_agent/nirzar_agent/agent.py --thread_id YOUR_THREAD_ID --checkpoint_ns chat
+uv run my_agent/nirzar_agent/agent.py --thread_id YOUR_THREAD_ID --history_limit 3
+
 ```
 
 The app loads `my_agent/.env` automatically from a fixed path, so tracing works whether you run the code from the repo root or another working directory.
