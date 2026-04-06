@@ -20,5 +20,5 @@ def get_llm():
 
     return ChatMistralAI(
         model="mistral-small-latest",
-        temperature=0,
+        temperature=0.3,
     )

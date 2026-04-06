@@ -1,5 +1,5 @@
-from langchain_core.messages import AIMessage
-
+from utils.prompts import INITIAL_SYSTEM_PROMPT
+from langchain_core.messages import SystemMessage
 from utils.state import GraphState
 from utils.llm import get_llm
 
@@ -7,12 +7,20 @@ simple_llm = get_llm()
 
 
 def chat_node(state: GraphState):
-    # On the first turn, greet the user with a proper message object.
-    if not state.messages:
-        initial_message = AIMessage(content="Hello! How can I assist you today?")
-        return {"messages": [initial_message]}
+    # Debug lines for viewing current state messages
+    # print("-------CURRENT STATE---------")
+    # print([(type(m).__name__, m.content) for m in state.messages])
+    # print("-------CURRENT STATE---------")
+    new_messages = []
 
-    # Generate a response using the LLM
-    response = simple_llm.invoke(state.messages)
+    # Add system message only once
+    if not any(isinstance(msg, SystemMessage) for msg in state.messages):
+        new_messages.append(SystemMessage(content=INITIAL_SYSTEM_PROMPT))
 
-    return {"messages": [response]}
+    # Call LLM with full context
+    messages = state.messages + new_messages
+    response = simple_llm.invoke(messages)
+
+    new_messages.append(response)
+
+    return {"messages": new_messages}

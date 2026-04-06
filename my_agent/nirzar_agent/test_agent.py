@@ -1,6 +1,6 @@
 import argparse
 
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage
 
 from agent import agent
 from utils.common_utils import (
@@ -32,7 +32,9 @@ def parse_args():
     return parser.parse_args()
 
 
-def resolve_session(thread_id: str | None, checkpoint_ns: str | None, history_limit: int) -> dict:
+def resolve_session(
+    thread_id: str | None, checkpoint_ns: str | None, history_limit: int
+) -> dict:
     active_thread_id = thread_id or generate_thread_id()
     config = build_graph_config(active_thread_id, checkpoint_ns)
 
@@ -77,7 +79,7 @@ def run():
         ):
             message = chunk[0]
 
-            if message.content:
+            if isinstance(message, AIMessage) and message.content:
                 print(message.content, end="", flush=True)
 
         print()
