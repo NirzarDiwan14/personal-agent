@@ -16,6 +16,20 @@ LANGSMITH_TRACING=true
 LANGSMITH_PROJECT=personal-agent
 ```
 
+Optional MCP server setup:
+
+```env
+MCP_SERVER_CONFIG={
+  "filesystem": {
+    "command": "npx",
+    "args": ["-y", "@modelcontextprotocol/server-filesystem", "/absolute/path/to/workspace"],
+    "transport": "stdio"
+  }
+}
+```
+
+You can also point `MCP_SERVER_CONFIG_PATH` at a JSON file with the same structure.
+
 
 ### To run nirzar agent
 ```
@@ -23,6 +37,7 @@ uv run my_agent/nirzar_agent/agent.py
 uv run my_agent/nirzar_agent/agent.py --thread_id YOUR_THREAD_ID
 uv run my_agent/nirzar_agent/agent.py --thread_id YOUR_THREAD_ID --checkpoint_ns chat
 uv run my_agent/nirzar_agent/agent.py --thread_id YOUR_THREAD_ID --history_limit 3
+uv sync
 
 ```
 

@@ -1,12 +1,15 @@
 from utils.prompts import INITIAL_SYSTEM_PROMPT
 from langchain_core.messages import SystemMessage
 from utils.state import GraphState
-from utils.llm import get_llm
+from utils.llm import get_llm, get_llm_groq
+from utils.tools import get_tools
 
-simple_llm = get_llm()
+TOOLS = get_tools()
+# simple_llm = get_llm().bind_tools(TOOLS)
+simple_llm = get_llm_groq().bind_tools(TOOLS)
 
 
-def chat_node(state: GraphState):
+async def chat_node(state: GraphState):
     # Debug lines for viewing current state messages
     # print("-------CURRENT STATE---------")
     # print([(type(m).__name__, m.content) for m in state.messages])
@@ -19,8 +22,6 @@ def chat_node(state: GraphState):
 
     # Call LLM with full context
     messages = state.messages + new_messages
-    response = simple_llm.invoke(messages)
+    response = await simple_llm.ainvoke(messages)
 
-    new_messages.append(response)
-
-    return {"messages": new_messages}
+    return {"messages": new_messages + [response]}

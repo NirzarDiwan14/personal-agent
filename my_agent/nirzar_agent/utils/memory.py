@@ -1,29 +1,27 @@
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
 from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.checkpoint.postgres import PostgresSaver
-from psycopg import Connection
-from psycopg.rows import dict_row
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 
 ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(ENV_PATH)
 
-db_uri = os.getenv("DB_URI")
 
-if not db_uri:
-    print("DB_URI not set. Falling back to InMemorySaver.")
-    conn = None
-    checkpointer = InMemorySaver()
-else:
-    conn = Connection.connect(
-        db_uri,
-        autocommit=True,
-        prepare_threshold=0,
-        row_factory=dict_row,
-    )
-    checkpointer = PostgresSaver(conn=conn)
-    checkpointer.setup()
-    print("Postgres checkpointer initialized.")
+@asynccontextmanager
+async def get_checkpointer() -> Any:
+    db_uri = os.getenv("DB_URI")
+
+    if not db_uri:
+        print("DB_URI not set. Falling back to InMemorySaver.")
+        yield InMemorySaver()
+        return
+
+    async with AsyncPostgresSaver.from_conn_string(db_uri) as checkpointer:
+        await checkpointer.setup()
+        print("Async Postgres checkpointer initialized.")
+        yield checkpointer

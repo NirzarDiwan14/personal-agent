@@ -2,6 +2,7 @@ from pathlib import Path
 from functools import lru_cache
 
 from langchain_mistralai import ChatMistralAI
+from langchain_groq import ChatGroq
 from dotenv import load_dotenv
 
 
@@ -20,5 +21,13 @@ def get_llm():
 
     return ChatMistralAI(
         model="mistral-small-latest",
+        temperature=0.3,
+    )
+@lru_cache
+def get_llm_groq():
+    _load_env()
+
+    return ChatGroq(
+        model="llama-3.3-70b-versatile",
         temperature=0.3,
     )
